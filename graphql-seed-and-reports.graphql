@@ -1,0 +1,63 @@
+# Seed catalog of professions
+mutation BulkCreateProfessions {
+  bulkCreateProfessions(names: [
+    "Informatica",
+    "Electricista",
+    "Administracion",
+    "Contabilidad"
+  ]) { id name }
+}
+
+# Create employers
+mutation CreateEmployers {
+  bulkCreateEmployers(inputs: [
+    { type: "Company", name: "TechCorp", identification: "J-01-0001", canton: PUNTARENAS, jobs_offered: ["Developer", "SysAdmin"] },
+    { type: "Individual", name: "Maria Lopez", identification: "1-1111-1111", canton: ESPARZA, jobs_offered: ["Accounting"] }
+  ]) { id name identification canton jobs_offered }
+}
+
+# Create professionals
+mutation CreateProfessionals {
+  bulkCreateProfessionals(inputs: [
+    { name: "Juan Perez", identification: "1-0111-0111", canton: PUNTARENAS, professions: ["Informatica", "Electricista"], gender: "male",
+      resume: { degrees: ["BSc Computer Science"], experience: [{ company: "ABC", position: "Dev", years: 2 }] }
+    },
+    { name: "Ana Garcia", identification: "2-0222-0222", canton: ESPARZA, professions: ["Administracion"], gender: "female",
+      resume: { degrees: ["MBA"], experience: [{ company: "XYZ", position: "Manager", years: 5 }] }
+    },
+    { name: "Alex Kim", identification: "3-0333-0333", canton: MONTE_DE_ORO, professions: ["Contabilidad"], gender: "other" }
+  ]) { id name identification canton professions gender }
+}
+
+# Query created employers to get IDs
+query GetEmployers {
+  getEmployers { id name identification canton }
+}
+
+# Create job vacancies (replace EMPLOYER_ID_1/2 with real ids)
+mutation CreateVacancies {
+  bulkCreateJobVacancies(inputs: [
+    { title: "Junior Developer", description: "Build features", employer_id: "EMPLOYER_ID_1", area: "Informatica", canton: PUNTARENAS },
+    { title: "Accountant", description: "Handle books", employer_id: "EMPLOYER_ID_2", area: "Contabilidad", canton: ESPARZA }
+  ]) { id title area canton employer_id }
+}
+
+# Query vacancies to get IDs
+query GetVacancies { getVacancies { id title area canton employer_id } }
+
+# Create applications (replace PROFESSIONAL_ID_X and VACANCY_ID_X)
+mutation CreateApplications {
+  createApplication(applicationInput: { professional_id: "PROFESSIONAL_ID_1", jobvacancy_id: "VACANCY_ID_1", status: pending }) {
+    professional_id jobvacancy_id status date_applied
+  }
+}
+
+# Reports
+query Reports {
+  employers: getEmployers { identification name jobs_offered }
+  professional: getProfessional(id: "PROFESSIONAL_ID_1") { identification name professions }
+  vacancies: getVacancies { id title description area canton }
+  applicantsByArea: getApplicantsByArea(area: "Informatica") { id name }
+  countByArea: getProfessionalsCountByArea { area count percentage }
+  countByGender: getProfessionalsCountByGender { male female other total }
+}
